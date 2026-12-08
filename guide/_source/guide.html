@@ -324,6 +324,7 @@
   <div class="toc-title">In this guide</div>
   <ol>
     <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#two-routes">Two ways to connect: widget or Session MCP</a></li>
     <li><a href="#what-you-need">What you need, and how long it takes</a></li>
     <li><a href="#step-1">Create your Automation Space</a></li>
     <li><a href="#step-2">Create your ElevenLabs agent</a></li>
@@ -347,6 +348,20 @@
   <div class="flow-arrow">→</div>
   <div class="flow-node"><span class="who">4 · Webfuse</span><strong>Acts on the live page</strong>Runs each tool on the live page. The customer watches every step and hears the agent narrate it.</div>
 </div>
+<p class="flow-caption">Steps 1 to 5 build this widget route. Step 6 switches the same idea to the server side — see the comparison below.</p>
+
+<h2 id="two-routes">Two ways to connect: widget or Session MCP</h2>
+<p>Both routes drive the same live Webfuse session with the same underlying Automation API. The difference is where the agent lives and how its tool calls reach the page.</p>
+<table class="fde-table">
+  <tr><th></th><th>Widget + client tools (steps 1–5)</th><th>Session MCP (step 6)</th></tr>
+  <tr><td>Where the agent lives</td><td>Inside the session, as the voice widget in the corner</td><td>Anywhere: a phone call, a chat, your backend</td></tr>
+  <tr><td>Where tools run</td><td>In the customer's own browser page</td><td>Server-side; every call names its target <code>session_id</code></td></tr>
+  <tr><td>What the customer does</td><td>Already in a browser, watching the session</td><td>On the phone; opens the session link the agent sends them</td></tr>
+  <tr><td>Webfuse credentials</td><td>None — the widget wires in the public agent ID</td><td>The <code>ak_</code> Automation key, kept server-side</td></tr>
+  <tr><td>Tool surface</td><td>The eight client tools from step 3</td><td>The full MCP set: <code>act_click</code>, <code>act_type</code>, <code>see_domSnapshot</code>, <code>see_guiSnapshot</code>, …</td></tr>
+  <tr><td>Use it when</td><td>The customer is on the website, in the session</td><td>The conversation has no screen, or your backend drives the agent</td></tr>
+</table>
+<p>Rule of thumb: the customer is watching — use the widget. The customer is on the phone — use Session MCP. And MCP is not hidden browsing: a Webfuse session always runs in a browser, and the tools act on the browser of whoever has it open. The agent never works out of the customer's sight.</p>
 
 <h2 id="what-you-need">What you need, and how long it takes</h2>
 <p>A Webfuse Studio account, an ElevenLabs account with Agents, and a website to work on. Everything else is on this page: the prompt, the eight tool definitions and the voice widget to download. Plan on about 30 minutes for the first one.</p>
@@ -495,7 +510,7 @@
     <div class="step-time">5 min</div>
   </div>
   <div class="step-body">
-    <p>Steps 1 to 5 put the agent inside the browser session, through the widget. For a phone agent, connect ElevenLabs to the Webfuse <strong>Session MCP</strong> server instead. The agent then gets the same browser tools as MCP tools and drives whichever session you point it at.</p>
+    <p>Steps 1 to 5 put the agent inside the browser session, through the widget. For a phone agent, connect ElevenLabs to the Webfuse <strong>Session MCP</strong> server instead. The agent then gets the same browser tools as MCP tools and drives whichever session you point it at. In the terms of the <a href="#two-routes">comparison above</a>: the agent moves out of the page, the tools become MCP tools, and every call names its session.</p>
     <div class="callout tip">
       <strong>The customer still opens the session.</strong>
       A Webfuse session always runs in a browser, and the tools act on the browser of whoever has it open. So on a call, the agent sends the customer a session link, by SMS or email. The customer opens it and watches while the agent works and talks them through it. The agent never browses on its own, out of the customer's sight.
