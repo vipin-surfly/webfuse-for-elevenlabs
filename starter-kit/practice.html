@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery address lab · Webfuse × ElevenLabs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#162331;font:16px/1.6 system-ui,sans-serif}header{padding:20px 6%;background:#142a30;color:white}header a{color:white}main{max-width:1060px;margin:36px auto;padding:0 24px}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:12px 0}h2{font-size:20px}p{color:#4c5d68}.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}.card{background:white;border:1px solid #d7e0e4;border-radius:16px;padding:24px;margin:20px 0}label{display:block;margin:14px 0 6px;font-weight:600}input[type=text]{font:inherit;padding:11px;width:100%;border:1px solid #91a5af;border-radius:7px}button{font:inherit;font-weight:600;border:1px solid #91a5af;border-radius:8px;padding:10px 16px;background:white;cursor:pointer;margin:6px 6px 0 0}button.primary{background:#14675d;color:white;border-color:#14675d}button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid #287bc1;outline-offset:3px}[role=status]{background:#edf6f3;border-left:4px solid #14675d;padding:14px;min-height:56px}#review{padding:16px;background:#f0f4fa;border-radius:8px}#events{max-height:230px;overflow:auto;padding-left:22px;font-size:13px}code{overflow-wrap:anywhere}.small{font-size:13px}footer{margin:30px 0;color:#4c5d68}@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:0 16px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><strong>webfuse × ElevenLabs</strong> <span> / delivery address lab</span></header>
+<main>
+<span class="tag">Fictional account · browser-only fixture</span>
+<h1>A request. A confirmation.<br>A visible result.</h1>
+<p>Open this page <strong>inside your configured Webfuse session</strong> to use the ElevenLabs widget supplied by your Space extension. Outside Webfuse, you can exercise the form manually.</p>
+<div class="grid">
+<section class="card" aria-labelledby="edit-title">
+<h2 id="edit-title">Change delivery address</h2>
+<p>Use fictional details only. The page has no backend: saving updates this tab's in-memory demo state; reload resets it.</p>
+<form id="address-form">
+<div id="fields">
+<label for="street">Street</label><input id="street" name="street" type="text" autocomplete="off" required maxlength="100" value="8 Sample Road">
+<label for="city">City</label><input id="city" name="city" type="text" autocomplete="off" required maxlength="60" value="Example Town">
+<label for="postcode">Postcode</label><input id="postcode" name="postcode" type="text" autocomplete="off" required maxlength="20" value="00000">
+</div>
+<button id="review-address" type="submit" class="primary">Review changes</button>
+</form>
+<section id="review" hidden aria-labelledby="review-title">
+<h2 id="review-title">Confirm the exact change</h2>
+<p id="review-values"></p>
+<p>The agent must read back these values and wait for the customer's explicit confirmation before clicking Save address.</p>
+<button id="save-address" class="primary" type="button">Save address</button>
+<button id="cancel-review" type="button">Back to editing</button>
+</section>
+<p id="status" role="status" aria-live="polite">Ready. No changes saved.</p>
+</section>
+<aside>
+<section class="card"><h2>Saved address</h2><p id="saved-address">8 Sample Road, Example Town, 00000</p><p class="small">A completed tool call is not enough. Verify this value and the success notice.</p></section>
+<section class="card"><h2>Your test request</h2><p id="test-request">“Change my delivery address to 24 Example Lane, Demo City, 12345.”</p><p>Wait for the read-back, then say: “Yes, save that address.”</p><p class="small">The form's review step is demonstrative. It cannot distinguish a human click from an agent click. Production confirmation needs trusted application-side enforcement.</p></section>
+</aside>
+</div>
+<section class="card" aria-labelledby="recovery-title">
+<h2 id="recovery-title">Recovery lab</h2><p>Select a fault before starting the request. Let the agent observe the failure and inspect the page again.</p>
+<label><input id="replace-on-save" type="checkbox"> Replace fields before next save (invalidates old element references; requires a new review)</label>
+<label><input id="fail-on-save" type="checkbox"> Simulate next save failure (nothing is saved; retry after checking the page)</label>
+<button id="reset" type="button">Reset demo</button>
+<h3>Local page events</h3><p class="small">These record form behavior only. They are not an ElevenLabs tool trace and do not identify who clicked.</p><ol id="events" aria-label="Local page events"></ol>
+</section>
+<footer><a href="index.html">Back to the integration guide</a> · No external network requests from this fixture.</footer>
+</main>
+<script>
+const form = document.getElementById('address-form');
+const review = document.getElementById('review');
+const status = document.getElementById('status');
+const fields = document.getElementById('fields');
+let reviewed = null;
+const values = () => Object.fromEntries(new FormData(form));
+const format = value => `${value.street}, ${value.city}, ${value.postcode}`;
+function event(message) {
+  const li = document.createElement('li');
+  li.textContent = `${new Date().toISOString()} — ${message}`;
+  document.getElementById('events').append(li);
+}
+form.addEventListener('input', () => {
+  reviewed = null;
+  review.hidden = true;
+  status.textContent = 'Draft edited. Review the current values before saving.';
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!form.reportValidity()) return;
+  reviewed = values();
+  document.getElementById('review-values').textContent = format(reviewed);
+  review.hidden = false;
+  status.textContent = 'Review ready. Waiting for customer confirmation; nothing saved yet.';
+  event('Review opened; awaiting customer confirmation.');
+});
+document.getElementById('cancel-review').addEventListener('click', () => {
+  reviewed = null;
+  review.hidden = true;
+  status.textContent = 'Review cancelled. Nothing saved.';
+  event('Review cancelled.');
+});
+document.getElementById('save-address').addEventListener('click', () => {
+  if (!reviewed || JSON.stringify(reviewed) !== JSON.stringify(values())) {
+    reviewed = null;
+    review.hidden = true;
+    status.textContent = 'Draft changed. Review the current address and confirm again.';
+    return;
+  }
+  const replace = document.getElementById('replace-on-save');
+  if (replace.checked) {
+    replace.checked = false;
+    fields.replaceChildren(...Array.from(fields.children, child => child.cloneNode(true)));
+    reviewed = null;
+    review.hidden = true;
+    status.textContent = 'Form refreshed before saving. Nothing saved. Inspect the current fields, review and confirm again.';
+    event('Injected DOM replacement; previous field element references are detached.');
+    return;
+  }
+  const fail = document.getElementById('fail-on-save');
+  if (fail.checked) {
+    fail.checked = false;
+    status.textContent = 'Simulated save failure. Nothing saved. Check the saved address and retry once.';
+    event('Injected save failure; saved address unchanged.');
+    return;
+  }
+  document.getElementById('saved-address').textContent = format(reviewed);
+  status.textContent = 'Success — delivery address updated to ' + format(reviewed) + '.';
+  event('Demo address saved (in memory only).');
+  reviewed = null;
+  review.hidden = true;
+});
+document.getElementById('reset').addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>

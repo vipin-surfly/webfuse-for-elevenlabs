@@ -1,0 +1,18 @@
+{
+  "status": "illustrative-script-not-a-recorded-agent-trace",
+  "fixture": "practice.html",
+  "precondition": "Open the hosted fixture inside a configured Webfuse session. Observe these selectors in a fresh DOM snapshot before using them.",
+  "steps": [
+    {"tool":"take_dom_snapshot","arguments":{},"verify":"Fields street, city, postcode and Review changes exist."},
+    {"tool":"type","arguments":{"target":"#street","text":"24 Example Lane"}},
+    {"tool":"type","arguments":{"target":"#city","text":"Demo City"}},
+    {"tool":"type","arguments":{"target":"#postcode","text":"12345"}},
+    {"tool":"take_dom_snapshot","arguments":{},"verify":"Draft values match the request."},
+    {"tool":"click","arguments":{"target":"#review-address"}},
+    {"tool":"take_dom_snapshot","arguments":{},"verify":"Review panel shows the exact proposed change; Saved address unchanged."},
+    {"human_gate":"Read back the exact proposed address and wait for explicit confirmation. Do not continue automatically."},
+    {"tool":"click","arguments":{"target":"#save-address"}},
+    {"tool":"take_dom_snapshot","arguments":{},"verify":"Success notice AND Saved address both show 24 Example Lane, Demo City, 12345."}
+  ],
+  "recovery": "With Replace fields before next save enabled, the first save replaces fields without committing. Observe current state, review again and reconfirm. With Simulate next save failure enabled, verify nothing was saved before retrying once."
+}

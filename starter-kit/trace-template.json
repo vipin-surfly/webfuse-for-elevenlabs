@@ -1,0 +1,23 @@
+{
+  "status": "template-not-a-recorded-run",
+  "route": "client-tools",
+  "conversation_id_redacted": null,
+  "session_id_redacted": null,
+  "prompt_sha256": null,
+  "agent_version": null,
+  "started_at_utc": null,
+  "voice_input_verified": false,
+  "voice_output_verified": false,
+  "steps": [],
+  "step_format": {
+    "timestamp_utc": null,
+    "source_file": null,
+    "tool": null,
+    "arguments": {},
+    "returned_result": null,
+    "page_before": null,
+    "page_after": null,
+    "customer_confirmation": null
+  },
+  "acceptance_result": "not-run"
+}

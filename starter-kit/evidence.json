@@ -1,0 +1,21 @@
+{
+  "status": "partial-observations-not-an-agent-tool-trace",
+  "observed_on": "2026-10-14",
+  "route_b": {
+    "status": "navigation-smoke-test-reported-in-project-notes",
+    "target": "https://www.webfuse.com/",
+    "limitation": "A screenshot of the destination is not a complete exported agent call trace."
+  },
+  "wikipedia": {
+    "status": "destination-observed-follow-up-failed",
+    "observer_tool": "pageInfo",
+    "observed_result": {"url":"https://en.wikipedia.org/wiki/Eiffel_Tower","title":"Eiffel Tower - Wikipedia"},
+    "limitation": "Observer tools were run by the assisting coding agent, not proof of the ElevenLabs agent's exact calls.",
+    "follow_up": "Screenshot review found a navigation-error reply followed by a general-knowledge answer. This does not pass page-grounded follow-up acceptance.",
+    "height_answer_verified": false,
+    "voice_verified": false,
+    "full_tool_trace_available": false
+  },
+  "video": {"status":"awaiting-reviewed-recording","filename":null},
+  "practice_page": {"status":"illustrative-test-fixture","live_agent_acceptance":"not-run"}
+}

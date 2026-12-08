@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webfuse Implementation guide · ElevenLabs</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f6f7f9;
+    --text: #0d1117;
+    --text-soft: #57606a;
+    --border: #e4e7eb;
+    --accent: #111318;
+    --green: #14675d;
+    --amber-bg: #fff8e6;
+    --amber-border: #f0d47a;
+    --blue-bg: #eef4ff;
+    --blue-border: #b6cfff;
+    --radius: 12px;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.65;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .wordmark {
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .wordmark span { color: #6e7781; font-weight: 500; }
+  .header-cta {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  main { max-width: 780px; margin: 0 auto; padding: 48px 24px 96px; }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-soft);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .lede { font-size: 18.5px; color: var(--text-soft); margin-bottom: 28px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .pill {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  h2 {
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    margin: 56px 0 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  h3 { font-size: 19px; margin: 30px 0 10px; }
+  p { margin-bottom: 14px; }
+  ul, ol { margin: 0 0 16px 22px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--text); font-weight: 600; }
+  .step { margin: 40px 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #fff; }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .step-num {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title { font-weight: 700; font-size: 16.5px; flex: 1; }
+  .step-time {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-soft);
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .step-body { padding: 20px; }
+  .step-body p:last-child { margin-bottom: 0; }
+  figure { margin: 18px 0; }
+  figure img {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  figcaption { font-size: 13.5px; color: var(--text-soft); margin-top: 8px; text-align: center; }
+  .callout { border-radius: 10px; padding: 14px 18px; margin: 18px 0; font-size: 15px; }
+  .callout strong { display: block; margin-bottom: 4px; }
+  .callout ul { margin-bottom: 0; }
+  .tip { background: var(--blue-bg); border: 1px solid var(--blue-border); }
+  .warn { background: var(--amber-bg); border: 1px solid var(--amber-border); }
+  pre {
+    background: #161b22;
+    color: #e6edf3;
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 16px 0;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { font-weight: 700; background: var(--bg-soft); }
+  td:last-child, th:last-child { text-align: right; color: var(--text-soft); white-space: nowrap; }
+  .total-row td { font-weight: 700; color: var(--text); }
+  .check-list { list-style: none; margin-left: 0; }
+  .check-list li { padding-left: 26px; position: relative; }
+  .check-list li::before {
+    content: "□";
+    position: absolute; left: 0; top: 0;
+    color: var(--green); font-weight: 700;
+  }
+  .toc {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 32px 0;
+  }
+  .toc-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+  .toc ol { margin: 0 0 0 20px; font-size: 15px; }
+  .toc a { text-decoration: none; font-weight: 500; }
+  .part-divider { margin: 72px 0 8px; padding: 22px 26px; background: var(--accent); color: #fff; border-radius: var(--radius); }
+  .part-divider .part-label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; font-weight: 700; opacity: 0.75; margin-bottom: 6px; }
+  .part-divider h2, .part-divider h3 { color: #fff; border: none; margin: 0; padding: 0; font-size: 24px; letter-spacing: -0.01em; }
+  .part-divider p { color: rgba(255,255,255,0.85); margin: 10px 0 0; font-size: 15px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 18px 0; font-size: 13.5px; }
+  .flow-node {
+    flex: 1 1 120px;
+    min-width: 110px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    padding: 10px 12px;
+    text-align: center;
+    position: relative;
+  }
+  .flow-node strong { display: block; font-size: 14px; margin-bottom: 3px; }
+  .flow-node .who {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  .flow-node.agent { border-color: var(--blue-border); background: var(--blue-bg); }
+  .flow-arrow { align-self: center; color: var(--text-soft); font-weight: 700; font-size: 16px; flex: 0 0 auto; }
+  .fde-table th, .fde-table td { text-align: left; white-space: normal; }
+  .fde-table { table-layout: fixed; }
+  .fde-table td:first-child { font-weight: 600; }
+  .tool-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 14px; }
+  .copy-button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    margin: 4px 0;
+  }
+  .copy-button:hover { border-color: var(--text-soft); }
+  .code-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-soft); margin: 16px 0 -8px; }
+  .hero-figure { margin: 30px 0 8px; }
+  .hero-demo { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 8px 28px rgba(13,17,23,.06); }
+  .hero-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+  .hero-bar .dots { display: flex; gap: 5px; }
+  .hero-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d5d9de; display: block; }
+  .hero-url { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 3px 12px; font-family: var(--mono); font-size: 12px; color: var(--text-soft); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green); white-space: nowrap; }
+  .hero-body { display: grid; grid-template-columns: 1.4fr 1fr; }
+  .hero-article { padding: 28px 32px; }
+  .hero-article h4 { font-size: 26px; letter-spacing: -0.01em; margin-bottom: 12px; }
+  .hero-fact { display: inline-block; background: var(--bg-soft); border-left: 3px solid var(--green); padding: 8px 14px; font-size: 15px; }
+  .hero-chat { border-left: 1px solid var(--border); background: #fafbfc; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .hero-widget-label { font-size: 11px; color: var(--text-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .hero-bubble { max-width: 92%; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
+  .hero-bubble.user { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+  .hero-bubble.agent { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+  .ladder-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--bg-soft); position: relative; }
+  .ladder-card .lvl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-soft); }
+  .ladder-card h3 { margin: 6px 0 8px; font-size: 16px; }
+  .ladder-card p { font-size: 13.5px; color: var(--text-soft); margin: 0; }
+  .ladder-card.here { background: var(--blue-bg); border-color: var(--blue-border); }
+  .ladder-card.here .badge { position: absolute; top: -10px; right: 12px; background: var(--green); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  footer { border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; color: var(--text-soft); font-size: 14.5px; }
+  footer a { color: var(--text-soft); }
+  [id] { scroll-margin-top: 90px; }
+  a, code { overflow-wrap: anywhere; }
+  :focus-visible { outline: 3px solid #287bc1; outline-offset: 4px; }
+  @media (max-width: 600px) {
+    .step-time { display: none; }
+    td:last-child, th:last-child { white-space: normal; }
+    .flow { flex-direction: column; }
+    .flow-node { flex: auto; }
+    .flow-arrow { transform: rotate(90deg); align-self: center; }
+    .hero-body { grid-template-columns: 1fr; }
+    .hero-chat { border-left: none; border-top: 1px solid var(--border); }
+    .ladder { grid-template-columns: 1fr 1fr; }
+    header { padding: 14px 16px; gap: 12px; }
+    .header-cta { font-size: 12px; padding: 8px; }
+  }
+  @media (max-width: 480px) { .ladder { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="#">webfuse <span>/ guides</span></a>
+  <a class="header-cta" href="https://webfuse.com/studio/auth/signup">Start building free</a>
+</header>
+
+<main>
+
+<p class="eyebrow">For ElevenLabs forward deployed engineers</p>
+<h1>Give your ElevenLabs agent<br>hands on the web</h1>
+<p class="lede">Your ElevenLabs agent already talks to your customers. With Webfuse, it can also do what a human support agent does on the web: find the right page, fill in the form, make the change for them, while the customer watches and hears every step. Everything runs in the customer's own browser, and you set it up in Webfuse Studio and the ElevenLabs dashboard without writing code.</p>
+<div class="meta-row">
+  <span class="pill">About 30 minutes to a working demo</span>
+  <span class="pill">No code</span>
+  <span class="pill">Any public website</span>
+</div>
+
+<figure class="hero-figure">
+  <div class="hero-demo" role="img" aria-label="A Webfuse session showing the Eiffel Tower Wikipedia article, with the ElevenLabs voice widget answering the customer's question">
+    <div class="hero-bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="hero-url">en.wikipedia.org/wiki/Eiffel_Tower</span>
+      <span class="hero-tag">Webfuse session</span>
+    </div>
+    <div class="hero-body">
+      <div class="hero-article">
+        <h4>Eiffel Tower</h4>
+        <span class="hero-fact"><strong>Height:</strong> 330 m (1,083 ft)</span>
+      </div>
+      <div class="hero-chat">
+        <div class="hero-widget-label">ElevenLabs voice widget</div>
+        <div class="hero-bubble user">Look up the Eiffel Tower on Wikipedia and tell me how tall it is.</div>
+        <div class="hero-bubble agent">I'll look that up for you.</div>
+        <div class="hero-bubble agent">The Eiffel Tower is 330 metres tall.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption>What you will have at the end. The customer asks out loud, the agent searches the live page they are both looking at and answers from it.</figcaption>
+</figure>
+
+<div class="toc">
+  <div class="toc-title">In this guide</div>
+  <ol>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#what-you-need">What you need, and how long it takes</a></li>
+    <li><a href="#step-1">Create your Automation Space</a></li>
+    <li><a href="#step-2">Create your ElevenLabs agent</a></li>
+    <li><a href="#step-3">Add the browser tools</a></li>
+    <li><a href="#step-4">Connect the widget to your Space</a></li>
+    <li><a href="#step-5">Talk to your agent</a></li>
+    <li><a href="#step-6">Optional: Session MCP for phone agents</a></li>
+    <li><a href="#debugging">Debugging tips</a></li>
+    <li><a href="#before-customer">Before you show it to a customer</a></li>
+    <li><a href="#where-now">Where you are now</a></li>
+  </ol>
+</div>
+
+<h2 id="how-it-works">How it works</h2>
+<div class="flow">
+  <div class="flow-node"><span class="who">1 · Customer</span><strong>Opens a Webfuse session</strong>The website loads inside it, in their own browser.</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node"><span class="who">2 · Widget</span><strong>Voice widget in the corner</strong>A Webfuse extension puts your ElevenLabs agent in the corner of the session, as a voice widget.</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node agent"><span class="who">3 · ElevenLabs</span><strong>Hears and calls tools</strong>The agent hears the request and calls browser tools: snapshot, click, type, navigate.</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node"><span class="who">4 · Webfuse</span><strong>Acts on the live page</strong>Runs each tool on the live page. The customer watches every step and hears the agent narrate it.</div>
+</div>
+
+<h2 id="what-you-need">What you need, and how long it takes</h2>
+<p>A Webfuse Studio account, an ElevenLabs account with Agents, and a website to work on. Everything else is on this page: the prompt, the eight tool definitions and the voice widget to download. Plan on about 30 minutes for the first one.</p>
+<table>
+  <tr><th>Step</th><th>What</th><th>Time</th></tr>
+  <tr><td>1</td><td>Create your Automation Space</td><td>5 min</td></tr>
+  <tr><td>2</td><td>Create your ElevenLabs agent</td><td>5 min</td></tr>
+  <tr><td>3</td><td>Add the browser tools</td><td>10 min</td></tr>
+  <tr><td>4</td><td>Connect the widget to your Space</td><td>5 min</td></tr>
+  <tr><td>5</td><td>Talk to your agent</td><td>2 min</td></tr>
+  <tr><td>6</td><td>Optional: Session MCP for phone agents</td><td>5 min</td></tr>
+  <tr class="total-row"><td></td><td>Total</td><td>~30 min</td></tr>
+</table>
+
+<div class="step" id="step-1">
+  <div class="step-head">
+    <div class="step-num">1</div>
+    <div class="step-title">Create your Automation Space</div>
+    <div class="step-time">5 min</div>
+  </div>
+  <div class="step-body">
+    <p>Sign in at <a href="https://webfuse.com/studio">webfuse.com/studio</a> and open <strong>Spaces</strong>. You see your Spaces and the four Space templates.</p>
+    <figure>
+      <img src="img/spaces-dashboard.png" alt="The Webfuse Studio Spaces dashboard with the Automation, Meeting, Assisted and Solo Space templates" loading="lazy">
+      <figcaption>The Spaces dashboard. Your agent-ready Space starts from the Automation card.</figcaption>
+    </figure>
+    <p>On the <strong>Automation</strong> card, click <strong>Get started with Automation</strong>. Describe a goal and let Webfuse scaffold tools for you, or create the Space manually. Both end in the same place: an Automation Space, with the automation layer switched on.</p>
+    <figure>
+      <img src="img/automation-get-started.png" alt="The Automation get-started page asking what you want to automate" loading="lazy">
+      <figcaption>Describe your goal, or create the Space manually.</figcaption>
+    </figure>
+    <h3>Optional: keep the agent on one site</h3>
+    <p>In a session's Automation panel, <strong>Automation app allowlist</strong> sets where the tools work. Replace <code>&lt;all_urls&gt;</code> with your customer's domain, for example <code>https://*.example.com/*</code>.</p>
+  </div>
+</div>
+
+<div class="step" id="step-2">
+  <div class="step-head">
+    <div class="step-num">2</div>
+    <div class="step-title">Create your ElevenLabs agent</div>
+    <div class="step-time">5 min</div>
+  </div>
+  <div class="step-body">
+    <ol>
+      <li>In ElevenLabs, open <strong>Agents</strong> and create an agent. Name it something a customer would trust, such as <em>Web Assistant</em>, and give it a first message and a voice.</li>
+      <li>Open the agent, stay on the <strong>Prompt</strong> tab and paste the prompt below.</li>
+      <li>Note your agent ID from the URL. It starts with <code>agent_</code>. You need it in step 4.</li>
+    </ol>
+    <figure>
+      <img src="img/elevenagents-list.png" alt="Your agents in the ElevenLabs dashboard" loading="lazy">
+      <figcaption>Your agents in the ElevenLabs dashboard.</figcaption>
+    </figure>
+    <h3>Start from this prompt</h3>
+    <p>We found that a generic "helpful assistant" prompt makes the agent talk about the page instead of acting on it, or ask which website to search when one is already open. This prompt anchors the agent to the live page, tells it to act, report and stop, and adds rules for confirming changes and handling errors. It matches the tools you add in step 3.</p>
+    <button type="button" class="copy-button" data-copy="canonical-prompt">Copy prompt</button>
+    <pre><code id="canonical-prompt"><!-- CANONICAL_PROMPT --></code></pre>
+  </div>
+</div>
+
+<div class="step" id="step-3">
+  <div class="step-head">
+    <div class="step-num">3</div>
+    <div class="step-title">Add the browser tools</div>
+    <div class="step-time">10 min</div>
+  </div>
+  <div class="step-body">
+    <p>Still in your agent, open the <strong>Tools</strong> tab. You add eight <em>client tools</em>: functions that run inside the customer's browser session. <code>take_dom_snapshot</code> gives the agent its eyes, <code>click</code> and <code>type</code> its hands. The others make interactions smoother.</p>
+    <ol>
+      <li>Click <strong>Add tool</strong> and choose the <strong>JSON</strong> option.</li>
+      <li>Open the first tool below, click <strong>Copy</strong>, paste it and save. Repeat for all eight.</li>
+    </ol>
+    <!-- TOOL_REFERENCE -->
+    <figure>
+      <img src="img/elevenlabs-tools.png" alt="The agent Tools tab showing the eight browser client tools" loading="lazy">
+      <figcaption>The Tools tab with all eight browser tools added.</figcaption>
+    </figure>
+    <h3>Faster: let a script add them</h3>
+    <p>Instead of pasting eight tools, run this script once. It creates the same eight tools through the ElevenLabs API and attaches them to your agent. Save it as <code>add_webfuse_tools.py</code>, then run it with your ElevenLabs API key and agent ID. Running it again does not create duplicates.</p>
+    <div class="code-label">Terminal</div>
+    <pre><code>ELEVENLABS_API_KEY=sk_... python3 add_webfuse_tools.py agent_...</code></pre>
+    <div class="code-label">add_webfuse_tools.py — Python 3, no extra packages</div>
+    <button type="button" class="copy-button" data-copy="add-webfuse-tools">Copy script</button>
+    <pre><code id="add-webfuse-tools"><!-- ADD_TOOLS_SCRIPT --></code></pre>
+    <div class="callout warn">
+      <strong>Paste the exact JSON from this page.</strong>
+      The ElevenLabs portal expects tools in its dashboard export format (<code>type</code>, <code>name</code>, a <code>parameters</code> list, <code>response_timeout_secs</code>), not the JSON Schema format from the API docs. If you write a tool by hand and the portal rejects it, or the widget never receives it, this is almost always why.
+    </div>
+  </div>
+</div>
+
+<div class="step" id="step-4">
+  <div class="step-head">
+    <div class="step-num">4</div>
+    <div class="step-title">Connect the widget to your Space</div>
+    <div class="step-time">5 min</div>
+  </div>
+  <div class="step-body">
+    <h3>An example widget we built, ready to use</h3>
+    <p>The widget is a small Webfuse extension. It puts a voice widget in the corner of the session, with a transcript, a microphone button and a keyboard for typing. It connects to your agent, and runs each tool call on the page through the Webfuse Automation API. Use it as it is, or as the starting point for your own: restyle it, or add custom tools for your customer's journeys.</p>
+    <ol>
+      <li><a href="downloads/webfuse-elevenlabs-widget.zip" download>Download the example widget extension (zip)</a>.</li>
+      <li>Back in Webfuse Studio, install the extension on your Automation Space. It puts a floating voice widget into every session in the Space.</li>
+      <li>During install you are asked for one setting, <strong>Agent key</strong>. Paste your agent ID (<code>agent_…</code>) from step 2. That is the whole handshake: the widget now talks to your agent.</li>
+      <li>While you are in Studio, open your Space's <strong>Developers</strong> tab and copy the <strong>Automation key</strong> (<code>ak_…</code>). You only need it for step 6.</li>
+    </ol>
+    <figure>
+      <img src="img/space-developers.png" alt="The Developers tab of a Space with the API keys section, key values blurred" loading="lazy">
+      <figcaption>The Developers tab of your Space. Key values are blurred here.</figcaption>
+    </figure>
+    <div class="callout warn">
+      <strong>Treat the Automation key like a password.</strong>
+      It controls every session in the Space. Keep it only where it is needed: your password manager and, if you do step 6, the Bearer token field in ElevenLabs. If it leaks, delete it on the Developers tab and create another one.
+    </div>
+  </div>
+</div>
+
+<div class="step" id="step-5">
+  <div class="step-head">
+    <div class="step-num">5</div>
+    <div class="step-title">Talk to your agent</div>
+    <div class="step-time">2 min</div>
+  </div>
+  <div class="step-body">
+    <p>Start a session in your Space and browse to any website. The ElevenLabs widget appears in the corner of the session and starts a conversation on its own. It starts muted: click the microphone button (allow the microphone if the browser asks) and just talk, or click the keyboard button to type.</p>
+    <ul>
+      <li><em>"What's on this page?"</em> The agent takes a DOM snapshot and answers.</li>
+      <li><em>"Click the pricing link."</em> It finds the element and clicks it in the live session, telling you what it is doing.</li>
+      <li><em>"Look up the Eiffel Tower on Wikipedia and tell me how tall it is."</em> It types the search, opens the article and answers: 330 metres.</li>
+    </ul>
+    <div class="callout tip">
+      <strong>Good to know while testing</strong>
+      <ul>
+        <li><strong>Open each session link once.</strong> A second open joins the same session as another participant. For a fresh start, open a new session.</li>
+        <li><strong>Keep the session tab in front, and its size steady.</strong> Browsers slow down background tabs, and a resize can change the page layout halfway through a run.</li>
+        <li><strong>Changed the agent's tools or prompt? Start a new conversation.</strong> Tools are loaded when a conversation begins, so a chat that was already open never sees the change.</li>
+        <li><strong>Give the first turn a moment.</strong> The agent needs to connect and take its first snapshot before it starts acting.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="step" id="step-6">
+  <div class="step-head">
+    <div class="step-num">6</div>
+    <div class="step-title">Optional: Session MCP for phone agents</div>
+    <div class="step-time">5 min</div>
+  </div>
+  <div class="step-body">
+    <p>Steps 1 to 5 put the agent inside the browser session, through the widget. For a phone agent, connect ElevenLabs to the Webfuse <strong>Session MCP</strong> server instead. The agent then gets the same browser tools as MCP tools and drives whichever session you point it at.</p>
+    <div class="callout tip">
+      <strong>The customer still opens the session.</strong>
+      A Webfuse session always runs in a browser, and the tools act on the browser of whoever has it open. So on a call, the agent sends the customer a session link, by SMS or email. The customer opens it and watches while the agent works and talks them through it. The agent never browses on its own, out of the customer's sight.
+    </div>
+    <ol>
+      <li>Have your Automation key (<code>ak_…</code>) from step 4 ready.</li>
+      <li>In ElevenLabs, open <strong>Integrations</strong>, click <strong>Add integration</strong> and create an MCP server with URL <code>https://session-mcp.webfuse.com/mcp</code> and authentication <strong>Bearer token</strong> with your <code>ak_</code> key. If your Space runs on another Webfuse domain, use that domain after <code>session-mcp.</code></li>
+      <li>In the agent editor, open the <strong>Tools</strong> tab and switch to the <strong>MCP</strong> segment. Click <strong>Add server</strong> and pick your Webfuse MCP server. This is what gives the agent the tools: adding the integration alone is not enough.</li>
+      <li>Start a new conversation with the agent, and pass the <code>session_id</code> of the session it should drive.</li>
+    </ol>
+    <figure>
+      <img src="img/elevenlabs-integrations.png" alt="The Integrations page in ElevenLabs with the Webfuse MCP server connected" loading="lazy">
+      <figcaption>The Integrations page in ElevenLabs with the Webfuse MCP server connected.</figcaption>
+    </figure>
+    <p>For a quick smoke test, open a session yourself and tell the agent: <em>"Use Webfuse session &lt;session-id&gt;. Navigate to https://webfuse.com and describe what you see."</em> Then compare its answer with the session.</p>
+    <figure>
+      <img src="img/route-b-proof.png" alt="A Webfuse session that the agent navigated to webfuse.com through the Session MCP server" loading="lazy">
+      <figcaption>Smoke test passed: the agent drove this session to webfuse.com on its own, through the Session MCP server.</figcaption>
+    </figure>
+    <div class="callout warn">
+      <strong>In production, the session ID comes from your backend.</strong>
+      The Automation key works on every session in the Space. Never let the agent take a session ID from what the caller says. Have your backend send the link, learn the session ID when the customer opens it, and hand it to the agent, for example as a dynamic variable.
+    </div>
+  </div>
+</div>
+
+<h2 id="debugging">Debugging tips</h2>
+<p>Every action passes through two products: ElevenLabs decides which tool to call, and Webfuse runs it on the page. So the first question is always which side the problem is on.</p>
+<h3>1. Read the conversation in ElevenLabs</h3>
+<p>Open your agent, go to <strong>Conversations</strong> under <strong>Monitor</strong> and open the test call. It shows what the agent heard, which tools it called with which arguments, and what came back. No tool call there means the problem is on the ElevenLabs side: the prompt, a missing tool, or a conversation that started before your last change. A tool call that came back with an error means the problem is on the page side.</p>
+<h3>2. Try the same step by hand in the Automation Inspector</h3>
+<p>Start a session from your Space and click the robot icon in the session's top bar. The <strong>Automation Inspector</strong> runs the same Webfuse actions the widget runs for your agent: <code>see_domSnapshot</code> is what <code>take_dom_snapshot</code> returns, <code>act_click</code> is <code>click</code>. Paste in the arguments from the conversation. If the step does not work by hand, the agent cannot make it work either, and you know what to change.</p>
+<table class="fde-table">
+  <tr><th>What you see</th><th>Try this</th></tr>
+  <tr><td>The widget does not appear</td><td>Start a new session. Extensions load when a session starts. Check that <strong>Agent key</strong> is set on the extension.</td></tr>
+  <tr><td>The widget opens but the agent never hears you</td><td>The widget starts with the microphone muted. Click the microphone button, or the keyboard button to type instead. Allow the microphone if the browser asks.</td></tr>
+  <tr><td>The widget shows <em>CONVERSATION TERMINATED</em> right away</td><td>The widget connects with the agent ID alone. Check the ID, and check that the agent does not require authentication in its ElevenLabs security settings.</td></tr>
+  <tr><td>The conversation shows a tool call, but nothing happens on the page</td><td>The widget only runs tools with these exact names: <code>take_dom_snapshot</code>, <code>click</code>, <code>type</code>, <code>navigate</code>, <code>scroll</code>, <code>mouse_move</code>, <code>text_select</code>, <code>get_current_location</code>. A renamed tool is never run.</td></tr>
+  <tr><td>The agent talks about the page but never acts</td><td>Check that the whole prompt from step 2 was pasted, then start a new conversation. ElevenLabs loads the prompt and tools when a conversation begins.</td></tr>
+  <tr><td>Long silences while the agent works</td><td>Each step is a round trip from ElevenLabs to the page and back. For slow tools such as <code>navigate</code>, set <code>force_pre_tool_speech</code> to on, so the agent says what it is doing first.</td></tr>
+  <tr><td>Tool calls time out on a heavy site</td><td>Raise <code>response_timeout_secs</code> on that tool in ElevenLabs.</td></tr>
+  <tr><td>Phone route: the agent says it has no browser tools</td><td>Add the MCP server in the agent's Tools tab, not only under Integrations, and start a new conversation.</td></tr>
+</table>
+<h3>Still stuck? Ask us</h3>
+<p>Email <a href="mailto:support@webfuse.com?subject=Webfuse%20for%20ElevenLabs">support@webfuse.com</a> with the Webfuse session ID and the ElevenLabs conversation ID. With both, we can follow the call from your agent to the page.</p>
+
+<h2 id="before-customer">Before you show it to a customer</h2>
+<ul class="check-list">
+  <li><strong>Mask what the agent should not read.</strong> Every snapshot of the page goes to the LLM behind your ElevenLabs agent. The Webfuse Masking app keeps chosen fields out of snapshots and recordings. Set it up before the agent sees account or payment pages.</li>
+  <li><strong>Confirm out loud before changes.</strong> The prompt has the agent read back what it is about to change and wait for a yes. Test that on the customer's own forms.</li>
+  <li><strong>Keep the agent on the customer's domains</strong> with the Automation app allowlist from step 1.</li>
+  <li><strong>Protect your agent.</strong> The widget starts conversations with your agent ID alone, so anyone who has the ID can talk to your agent on your account. Keep an eye on usage, and if you change the agent's security settings, check that the widget still connects.</li>
+  <li><strong>Keep a full record.</strong> ElevenLabs keeps the audio and transcript of each conversation. The Webfuse Recording and Audit Log apps add a replay of the screen and a trail of every action. Together they show what was said and what was done.</li>
+  <li><strong>Separate demo and production.</strong> Use a separate Space, and a separate Automation key, for the customer's pilot.</li>
+</ul>
+
+<div class="part-divider" id="where-now">
+  <div class="part-label">Where you are now</div>
+  <h2>Your voice agent now does what used to take a person on the phone</h2>
+</div>
+<p>Until now, a customer stuck on a website called support, and someone who knows the site talked them through it, click by click. Your ElevenLabs agent now does that job itself. It hears the request, opens the right page, clicks and types for the customer while they watch, and tells them what it is doing. It needed no API from the site owner and no integration project.</p>
+<p>To be honest about where that leaves you: today your agent works like a skilled person on their first day at the job. Every request means reading the page, deciding, acting and checking. That is why it works on any website. On a voice call it also means pauses, because each step is a round trip from ElevenLabs to the page and back, and each snapshot is a whole page for the LLM to read.</p>
+<div class="ladder">
+  <div class="ladder-card"><span class="lvl">Level 0</span><h3>Human navigation</h3><p>A support agent who knows the site and talks the customer through it.</p></div>
+  <div class="ladder-card here"><span class="badge">You are here</span><span class="lvl">Level 1</span><h3>Agentic discovery</h3><p>Your agent reads the live page and works out each step. Works on any website from day one, at the pace of someone finding their way.</p></div>
+  <div class="ladder-card"><span class="lvl">Level 2</span><h3>Custom tools</h3><p>The routines your customers need every day become one call each. Fewer pauses, far fewer tokens.</p></div>
+  <div class="ladder-card"><span class="lvl">Level 3</span><h3>Website as an API</h3><p>Those routines become endpoints any of your systems can call.</p></div>
+</div>
+<h3>Your next step: make it fast with custom tools</h3>
+<p>Most customers ask for the same few things. At Level 1 the agent finds its way to each of them on every call. A custom tool remembers the way: the agent calls it once with what the customer said, and the tool does the clicks and checks inside the session and returns just the answer.</p>
+<p>We did this for a hands-free booking.com demo. Searching for a hotel, opening it, listing the rooms and reaching checkout are one tool each, such as <code>bookingSearch</code> and <code>roomOptions</code>. A full search is a single call of about 16 seconds, which the agent fills by telling the customer what it is looking for.</p>
+<ul>
+  <li><strong>Fewer pauses.</strong> One call instead of many round trips, so the conversation keeps its rhythm.</li>
+  <li><strong>Far fewer tokens.</strong> The agent no longer reads whole pages to find its way, so every call costs less.</li>
+  <li><strong>Level 1 stays underneath.</strong> If a website changes, the agent reads the page and still gets the job done.</li>
+</ul>
+<p><strong>How to make them.</strong> Record the steps in the Automation Inspector's <strong>Playback</strong> tab and save them as a tool, with no code. Or ask your coding agent (Claude Code, for example) to build a small Space Extension that registers them: describe the routine, point it at the <a href="https://dev.webfuse.com/custom-mcp-tools">custom tools docs</a>, and let it build and test them for you. Phone agents on the Session MCP see the new tools straight away. For the widget, add each one as a client tool on the agent, the same way as in step 3.</p>
+
+</main>
+
+<footer>
+  <strong>Webfuse</strong> · the actuation layer for AI agents<br>
+  <a href="mailto:support@webfuse.com">support@webfuse.com</a> · <a href="https://webfuse.com">webfuse.com</a> · <a href="https://dev.webfuse.com">dev.webfuse.com</a>
+</footer>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const target = document.getElementById(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(target.textContent);
+      document.getElementById('copy-status').textContent = 'Copied to clipboard.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      document.getElementById('copy-status').textContent = 'Text selected. Press Ctrl+C or Command+C to copy.';
+    }
+  });
+});
+</script>
+<p id="copy-status" role="status" aria-live="polite" style="position:fixed;bottom:12px;right:12px;background:white;border-radius:8px;padding:8px;max-width:80vw"></p>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+guide/dist/
+guide/scripts/
+guide/requirements.md
+demo/
+notes/
+outreach/
+*.docx
+Screenshot*.png
