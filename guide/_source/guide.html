@@ -220,6 +220,8 @@
   .fde-table th, .fde-table td { text-align: left; white-space: normal; }
   .fde-table { table-layout: fixed; }
   .fde-table td:first-child { font-weight: 600; }
+  .routes-table th:nth-child(3) { background: var(--blue-border); }
+  .routes-table td:nth-child(3) { background: var(--blue-bg); }
   .tool-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 12px 0; }
   summary { cursor: pointer; font-weight: 600; }
   details[open] summary { margin-bottom: 14px; }
@@ -352,7 +354,7 @@
 
 <h2 id="two-routes">Two ways to connect: widget or Session MCP</h2>
 <p>Both routes drive the same live Webfuse session with the same underlying Automation API. The difference is where the agent lives and how its tool calls reach the page.</p>
-<table class="fde-table">
+<table class="fde-table routes-table">
   <tr><th></th><th>Widget + client tools (steps 1–5)</th><th>Session MCP (step 6)</th></tr>
   <tr><td>Where the agent lives</td><td>Inside the session, as the voice widget in the corner</td><td>Anywhere: a phone call, a chat, your backend</td></tr>
   <tr><td>Where tools run</td><td>In the customer's own browser page</td><td>Server-side; every call names its target <code>session_id</code></td></tr>
